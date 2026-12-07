@@ -35,7 +35,7 @@ function readSlots_() {
   const result=[];
   rows.forEach((cells, index) => {
     const a=String(cells[0]||'').trim();
-    if (/^НЕДЕЛЯ\s+\d/i.test(a)) { week=a; inSlots=false; }
+    if (/^(?:НЕДЕЛЯ\s+\d|ФИНАЛ(?:\s|[|—–-]|$))/i.test(a)) { week=a; inSlots=false; }
     else if (/^(ПОНЕДЕЛЬНИК|ВТОРНИК|СРЕДА|ЧЕТВЕРГ|ПЯТНИЦА|СУББОТА|ВОСКРЕСЕНЬЕ),/i.test(a)) { day=a; inSlots=false; }
     else if (a==='№ слота') { inSlots=true; }
     else if (inSlots && /^\d+$/.test(a)) {
@@ -58,7 +58,7 @@ function change_(data) {
   if (data.action==='book') {
     if (slot.occupied) return {ok:false,error:'Этот слот уже занят. Обновите расписание.'};
     const team=String(data.team||'').trim(), name=String(data.name||'').trim(), comment=String(data.comment||'').trim();
-    if (!/^\d{1,3}$/.test(team) || !name || name.length>120 || comment.length>300) return {ok:false,error:'Укажите номер и название команды.'};
+    if (!/^\d{1,3}(?:\.\d{1,2})?$/.test(team) || !name || name.length>120 || comment.length>300) return {ok:false,error:'Укажите номер и название команды.'};
     // Предотвращаем внедрение формул через поля формы.
     const safe=s=>/^[=+\-@]/.test(s)?"'"+s:s;
     props.setProperty(key,JSON.stringify({hash:digest_(data.token),week:slot.week,day:slot.day,time:slot.time,team:team,name:name,comment:comment}));
